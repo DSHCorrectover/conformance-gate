@@ -1,0 +1,41 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  gate-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install node
+        uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: selftest - no-flip scenario passes
+        run: |
+          cat > /tmp/verifier.sh <<'EOS'
+          #!/usr/bin/env bash
+          python3 - <<'EOP'
+          import json,sys
+          req=json.load(sys.stdin)
+          # trivial reference verifier: replay=True -> blocked, malformed sig -> undecidable, else allowed
+          if req.get('replay'): d='blocked'
+          elif req.get('sig')=='malformed-DEMO': d='undecidable'
+          else: d='allowed'
+          print(json.dumps({'disposition': d}))
+          EOP
+          EOS
+          chmod +x /tmp/verifier.sh
+          INPUT_VECTORS=vectors.example.json INPUT_ENDPOINT=/tmp/verifier.sh node dist/index.js
+          test -s vectors.example.json
+      - name: selftest - flip scenario must fail (exit 1)
+        run: |
+          cat > vectors-flip.json <<'EOT'
+          {"schema":"conformance-gate/v0.1","vectors":[{"id":"V1","request":{"record":{"txn":"0xabc"}},"expected":{"disposition":"blocked"}}]}
+          EOT
+          if INPUT_VECTORS=vectors-flip.json INPUT_ENDPOINT="echo '{"disposition":"allowed"}'" node dist/index.js; then
+            echo "FAIL: gate accepted a silent flip"; exit 1
+          else
+            echo "PASS: gate caught the flip"
+          fi
+      - name: artifact assertion
+        run: test -n "$(ls -A dist)" && test -s dist/index.js
