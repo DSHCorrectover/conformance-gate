@@ -1,0 +1,12 @@
+name: 'Conformance Gate'
+description: 'Runs pinned sha256-anchored vectors against a verifier; fails CI on silent disposition flips.'
+inputs:
+  vectors:
+    description: 'Path to vector suite JSON (pin-commit + sha256 anchored)'
+    required: true
+  endpoint:
+    description: 'Verifier command or HTTP endpoint under test'
+    required: true
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
