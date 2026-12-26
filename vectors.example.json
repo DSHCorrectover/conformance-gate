@@ -1,0 +1,42 @@
+{
+ "schema": "conformance-gate/v0.1",
+ "vectors": [
+  {
+   "id": "V1-valid-record",
+   "request": {
+    "record": {
+     "txn": "0xabc",
+     "value_wei": 1
+    }
+   },
+   "expected": {
+    "disposition": "allowed"
+   }
+  },
+  {
+   "id": "V2-duplicate-settle",
+   "request": {
+    "record": {
+     "txn": "0xabc",
+     "value_wei": 1
+    },
+    "replay": true
+   },
+   "expected": {
+    "disposition": "blocked"
+   }
+  },
+  {
+   "id": "V3-ambiguous-sig",
+   "request": {
+    "record": {
+     "txn": "0xdef"
+    },
+    "sig": "malformed-DEMO"
+   },
+   "expected": {
+    "disposition": "undecidable"
+   }
+  }
+ ]
+}
