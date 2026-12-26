@@ -12,20 +12,14 @@ jobs:
         with: { node-version: '20' }
       - name: selftest - no-flip scenario passes
         run: |
-          cat > /tmp/verifier.sh <<'EOS'
+          set -euo pipefail
+          VFILE=$(mktemp); trap 'rm -f "$VFILE"' EXIT
+          cat > "$VFILE" <<'EOS'
           #!/usr/bin/env bash
-          python3 - <<'EOP'
-          import json,sys
-          req=json.load(sys.stdin)
-          # trivial reference verifier: replay=True -> blocked, malformed sig -> undecidable, else allowed
-          if req.get('replay'): d='blocked'
-          elif req.get('sig')=='malformed-DEMO': d='undecidable'
-          else: d='allowed'
-          print(json.dumps({'disposition': d}))
-          EOP
+          python3 -c "import json,sys; req=json.load(sys.stdin); d='blocked' if req.get('replay') else ('undecidable' if req.get('sig')=='malformed-DEMO' else 'allowed'); print(json.dumps({'disposition': d}))"
           EOS
-          chmod +x /tmp/verifier.sh
-          INPUT_VECTORS=vectors.example.json INPUT_ENDPOINT=/tmp/verifier.sh node dist/index.js
+          chmod +x "$VFILE"
+          INPUT_VECTORS=vectors.example.json INPUT_ENDPOINT="$VFILE" node dist/index.js
           test -s vectors.example.json
       - name: selftest - flip scenario must fail (exit 1)
         run: |
