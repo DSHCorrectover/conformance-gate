@@ -32,7 +32,7 @@ jobs:
           cat > vectors-flip.json <<'EOT'
           {"schema":"conformance-gate/v0.1","vectors":[{"id":"V1","request":{"record":{"txn":"0xabc"}},"expected":{"disposition":"blocked"}}]}
           EOT
-          if INPUT_VECTORS=vectors-flip.json INPUT_ENDPOINT="echo '{"disposition":"allowed"}'" node dist/index.js; then
+          if INPUT_VECTORS=vectors-flip.json INPUT_ENDPOINT="python3 -c 'import json,sys; print(json.dumps({\"disposition\":\"allowed\"}))'" node dist/index.js; then
             echo "FAIL: gate accepted a silent flip"; exit 1
           else
             echo "PASS: gate caught the flip"
