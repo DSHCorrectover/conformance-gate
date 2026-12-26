@@ -62,7 +62,11 @@ function main() {
     const flip = classifyFlip(v.expected.disposition, disposition);
     if (flip) flips.push({ id: v.id, ...flip });
   }
-  if (errors.length) console.error('ERRORS:\n' + errors.join('\n'));
+  if (errors.length) {
+    console.error('ERRORS:\n' + errors.join('\n'));
+    console.error('Gate FAIL: ' + errors.length + ' vector(s) could not be verified - errors are not passes.');
+    process.exit(1);
+  }
   if (flips.length) {
     console.error('FLIPS DETECTED:\n' + flips.map(f => `${f.id}: ${f.before} -> ${f.after} (${f.severity})`).join('\n'));
     console.error('Gate FAIL: ' + flips.length + ' silent disposition change(s).');
